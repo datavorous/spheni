@@ -24,21 +24,19 @@ std::vector<float> KMeans::fit(std::span<const float> vectors) {
 
         chosen[first_idx] = true;
 
-        for (int c = 1; c < k_; ++c) {
-                std::vector<float> min_distances(
-                    n, std::numeric_limits<float>::max());
+        std::vector<float> min_distances(n, std::numeric_limits<float>::max());
 
+        for (int c = 1; c < k_; ++c) {
+                const float *prev_centroid = centroids.data() + (c - 1) * dim_;
                 for (int i = 0; i < n; ++i) {
                         if (chosen[i])
                                 continue;
 
                         const float *vec = vectors.data() + i * dim_;
-                        for (int j = 0; j < c; ++j) {
-                                const float d = math::kernels::l2_squared(
-                                    vec, centroids.data() + j * dim_, dim_);
-                                min_distances[i] =
-                                    std::min(min_distances[i], d);
-                        }
+                        const float d = math::kernels::l2_squared(
+                            vec, prev_centroid, dim_);
+                        if (d < min_distances[i])
+                                min_distances[i] = d;
                 }
 
                 float sum = 0.0f;
